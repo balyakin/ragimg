@@ -1,0 +1,57 @@
+name: ragimg
+description: Turn documentation images into RAG-ready text chunks.
+author: ragimg contributors
+branding:
+  icon: image
+  color: green
+inputs:
+  docs:
+    description: Local documentation directory.
+    required: false
+    default: ./docs
+  output:
+    description: Output chunks path.
+    required: false
+    default: chunks.jsonl
+  provider:
+    description: Vision provider: openai or ollama.
+    required: false
+    default: openai
+  model:
+    description: Optional provider model override.
+    required: false
+    default: ""
+  dry-run:
+    description: Run scan and estimates without provider API calls.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        RAGIMG_ACTION_DOCS: ${{ inputs.docs }}
+        RAGIMG_ACTION_OUTPUT: ${{ inputs.output }}
+        RAGIMG_ACTION_PROVIDER: ${{ inputs.provider }}
+        RAGIMG_ACTION_MODEL: ${{ inputs.model }}
+        RAGIMG_ACTION_DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        set -euo pipefail
+
+        args=(
+          index
+          --docs "$RAGIMG_ACTION_DOCS"
+          --output "$RAGIMG_ACTION_OUTPUT"
+          --provider "$RAGIMG_ACTION_PROVIDER"
+          --dry-run="$RAGIMG_ACTION_DRY_RUN"
+        )
+
+        if [[ -n "$RAGIMG_ACTION_MODEL" ]]; then
+          args+=(--model "$RAGIMG_ACTION_MODEL")
+        fi
+
+        docker run --rm \
+          -v "$GITHUB_WORKSPACE:/work" \
+          -w /work \
+          ghcr.io/balyakin/ragimg:v0 \
+          "${args[@]}"

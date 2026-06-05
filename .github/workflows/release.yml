@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  binaries:
+    name: Build release binaries
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            ext: tar.gz
+          - goos: linux
+            goarch: arm64
+            ext: tar.gz
+          - goos: darwin
+            goarch: amd64
+            ext: tar.gz
+          - goos: darwin
+            goarch: arm64
+            ext: tar.gz
+          - goos: windows
+            goarch: amd64
+            ext: zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 1.26.x
+          cache: true
+      - shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          set -euo pipefail
+
+          version="${GITHUB_REF_NAME:-dev}"
+          commit="$(git rev-parse HEAD)"
+          date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          name="ragimg_${version}_${GOOS}_${GOARCH}"
+          binary="dist/${name}/ragimg"
+
+          if [[ "$GOOS" == "windows" ]]; then
+            binary="${binary}.exe"
+          fi
+
+          mkdir -p "dist/${name}"
+          CGO_ENABLED=0 go build \
+            -ldflags="-s -w -X github.com/balyakin/ragimg/internal/buildinfo.Version=${version} -X github.com/balyakin/ragimg/internal/buildinfo.Commit=${commit} -X github.com/balyakin/ragimg/internal/buildinfo.Date=${date}" \
+            -o "$binary" .
+
+          if [[ "${{ matrix.ext }}" == "zip" ]]; then
+            cd dist
+            zip -r "${name}.zip" "$name"
+          else
+            tar -C dist -czf "dist/${name}.tar.gz" "$name"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ragimg-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*.${{ matrix.ext }}
+      - uses: softprops/action-gh-release@v2
+        if: github.event_name == 'release'
+        with:
+          files: dist/*.${{ matrix.ext }}

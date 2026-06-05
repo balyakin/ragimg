@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" aria-label="OAuth2 architecture diagram">
+  <rect width="900" height="520" fill="#f7faf8"/>
+  <style>
+    .box{fill:#fff;stroke:#176b5b;stroke-width:3}
+    .warn{fill:#fff8e8;stroke:#8a4b0f;stroke-width:3}
+    .label{font-family:Arial,sans-serif;font-size:24px;fill:#17211b}
+    .small{font-family:Arial,sans-serif;font-size:17px;fill:#435047}
+    .arrow{stroke:#315d54;stroke-width:4;marker-end:url(#arrow)}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#315d54"/>
+    </marker>
+  </defs>
+  <rect class="box" x="40" y="70" width="180" height="100" rx="8"/>
+  <text class="label" x="80" y="115">Browser</text>
+  <text class="small" x="75" y="145">PKCE client</text>
+  <rect class="box" x="360" y="70" width="190" height="100" rx="8"/>
+  <text class="label" x="390" y="115">API Gateway</text>
+  <text class="small" x="392" y="145">JWT validation</text>
+  <rect class="box" x="670" y="70" width="190" height="100" rx="8"/>
+  <text class="label" x="704" y="115">Auth Service</text>
+  <text class="small" x="715" y="145">OAuth2 / OIDC</text>
+  <rect class="warn" x="235" y="315" width="190" height="105" rx="8"/>
+  <text class="label" x="268" y="358">Token Store</text>
+  <text class="small" x="274" y="388">encrypted refresh</text>
+  <rect class="box" x="525" y="315" width="190" height="105" rx="8"/>
+  <text class="label" x="570" y="358">Audit Log</text>
+  <text class="small" x="565" y="388">login + consent</text>
+  <line class="arrow" x1="220" y1="120" x2="350" y2="120"/>
+  <text class="small" x="245" y="98">1. authorize</text>
+  <line class="arrow" x1="550" y1="120" x2="660" y2="120"/>
+  <text class="small" x="575" y="98">2. token</text>
+  <line class="arrow" x1="765" y1="170" x2="425" y2="318"/>
+  <text class="small" x="575" y="250">3. refresh token</text>
+  <line class="arrow" x1="455" y1="170" x2="610" y2="312"/>
+  <text class="small" x="505" y="255">4. audit event</text>
+  <line class="arrow" x1="330" y1="315" x2="150" y2="175"/>
+  <text class="small" x="130" y="275">5. session cookie</text>
+  <text class="small" x="45" y="485">Important labels: PKCE, JWT validation, OAuth2/OIDC, encrypted refresh token, audit event.</text>
+</svg>

@@ -1,0 +1,11 @@
+chunks.jsonl
+chunks.json
+chunks.csv
+chunks.md
+*.partial
+*.run.json
+.ragimg-cache.json
+.ragimg-progress.json
+ragimg-report.html
+dist/
+bin/
